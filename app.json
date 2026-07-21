@@ -12,7 +12,8 @@
     },
     "plugins": [
       "expo-background-task",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-status-bar"
     ],
     "assetBundlePatterns": [
       "**/*"
