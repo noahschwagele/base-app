@@ -33,3 +33,11 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+# local env files
+.env
+.env.local
+
+# credentials
+google-services.json
+GoogleService-Info.plist

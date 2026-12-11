@@ -1,153 +1,83 @@
-
 # Base App
 
-Welcome to my Base App! This project is built using Expo, a framework for building React Native applications.
+A starter template for Expo (SDK 58) with **push notifications**, **OTA updates** and
+**MobX-State-Tree** state, all working in **Expo Go** with no development build.
 
-## Getting Started
-
-Follow these instructions to get a copy of the project up and running on your local machine.
-
-### Prerequisites
-
-Before you begin, make sure you have the following installed on your machine:
-
-- [Node.js](https://nodejs.org/) (>= 12.x)
-- [npm](https://www.npmjs.com/) or [Yarn](https://yarnpkg.com/)
-
-### Clone the Repository
-
-```bash
-git clone https://github.com/noahschwagele/base-app.git
-```
-
-### Navigate to the Project Directory
-
-```bash
-cd base-app
-```
-
-### Install Dependencies
-
-Using npm:
+## Quick start
 
 ```bash
 npm install
+npm start          # uses PORT if set, otherwise 8081
 ```
 
-Or using Yarn:
+Scan the QR code with the latest Expo Go app. No configuration is required.
+
+> The scripts use `${PORT:-8081}`, which needs a POSIX shell. On Windows run them from Git Bash,
+> or run `npx expo start` directly.
+
+## Configuration (all optional)
+
+Nothing account-specific is committed. Copy `.env.example` to `.env` (git-ignored):
+
+| Variable         | Purpose                                                    |
+| ---------------- | ---------------------------------------------------------- |
+| `APP_NAME`       | Display name                                               |
+| `APP_SLUG`       | Expo slug                                                  |
+| `APP_ID`         | iOS bundle id / Android package (default `com.example.baseapp`) |
+| `EAS_PROJECT_ID` | From `eas init`; enables remote push tokens and OTA updates |
+| `EAS_OWNER`      | Your Expo account/org (only if needed)                     |
+
+`app.config.ts` builds the Expo config from these values.
+
+## Project layout
+
+```
+App.tsx                     Providers + navigation container
+app.config.ts               Env-driven, typed Expo config
+src/stores/                 MobX-State-Tree stores (Root, Settings, Auth, Notification, Update)
+src/services/               notifications.ts, updates.ts (Expo API wrappers, no UI/state)
+src/hooks/useAppBootstrap   Registers notifications + checks for updates on launch/foreground
+src/navigation/             Typed navigators (types.ts has the param lists) and deep-link linking
+src/screens/                Home dashboard, notification inbox, profile/settings, login
+src/components, contexts, theme   Shared UI, providers, design tokens
+```
+
+Add state by creating a model in `src/stores`, adding it to `RootStore`, and reading it in
+components with `useStore()` wrapped in `observer`. The app is strict TypeScript; the store type is
+`RootStoreInstance`. `settings`, `auth` and the notification `inbox` (capped at 50) are persisted to
+AsyncStorage automatically (see `RootStore.ts`).
+
+## Push notifications
+
+- Local notifications work everywhere, including Expo Go (`sendLocalNotification`).
+- Permission is requested on launch and can be toggled on the Profile tab.
+- **Remote push in Expo Go:** works on iOS with a physical device and `EAS_PROJECT_ID` set.
+  Android remote push was removed from Expo Go in SDK 53, so on Android the app shows the
+  reason instead of a token and local notifications keep working. Remote Android push needs a
+  development build plus FCM credentials (see the
+  [Expo FCM guide](https://docs.expo.dev/push-notifications/fcm-credentials/)).
+- Tapping a notification whose `data` contains `url` deep-links through React Navigation.
+
+Send a test push to the token shown on the Profile tab at https://expo.dev/notifications.
+
+## OTA updates
+
+`expo-updates` is configured with `runtimeVersion: appVersion` and per-profile channels in `eas.json`.
+Update checks run on launch and whenever the app returns to the foreground; the Profile tab has a
+manual check/restart control.
+
+OTA is inactive in Expo Go and dev mode (the UI says so). To use it you need an EAS build:
 
 ```bash
-yarn install
+npm i -g eas-cli && eas login
+eas init                      # put the printed project id in .env as EAS_PROJECT_ID
+eas build --profile preview   # build once per native/runtime change
+eas update --channel preview --message "Fix"   # publish an OTA update
 ```
 
-## Running the App
-
-Now that you have cloned the repository and installed the dependencies, you can run the app using Expo.
-
-### Start the Expo Development Server
-
-```bash
-expo start
-```
-
-This will open the Expo Developer Tools in your default web browser. You can then choose to run the app on an emulator or scan the QR code with the Expo Go app on your mobile device.
-
-For more details on running Expo projects, refer to the [Expo documentation](https://docs.expo.dev/get-started/installation/).
-
-## Customize and Build
-
-Feel free to customize the app according to your needs. You can edit the source files in the `src` directory and make any necessary changes.
-
-## Push Notifications and FCM
-
-This app uses `expo-notifications`. If you only use local notifications scheduled on the device, no Firebase setup is required. If you want remote push notifications on Android, you must configure Firebase Cloud Messaging (FCM), even when using Expo push tokens.
-
-### When FCM Is Required
-
-- Local notifications only: FCM is not required.
-- Remote push notifications on Android: FCM is required.
-- Remote push notifications on iOS: APNs is required.
-
-### Android FCM Setup
-
-1. Create or open a Firebase project in the [Firebase Console](https://console.firebase.google.com/).
-2. Add an Android app to that Firebase project.
-3. Use this package name exactly for the Android app:
-
-```text
-com.noahschwagele.baseapp
-```
-
-4. Download the `google-services.json` file from Firebase.
-5. Place the file in the project root:
-
-```text
-base-app/google-services.json
-```
-
-6. Update `app.json` so Expo includes the Firebase config in the native Android build:
-
-```json
-{
-	"expo": {
-		"android": {
-			"package": "com.noahschwagele.baseapp",
-			"googleServicesFile": "./google-services.json"
-		}
-	}
-}
-```
-
-The existing `android.package` value must match the package registered in Firebase.
-
-### Expo and EAS Notes
-
-- This project uses an EAS project ID in `app.json`.
-- A development build is required for native push setup changes.
-- Expo Go is not enough for validating Android FCM integration.
-- After adding `google-services.json`, rebuild the app. A reload will not pick up native config changes.
-
-Example rebuild commands:
-
-```bash
-eas build --profile development --platform android
-```
-
-or, if you are building locally:
-
-```bash
-npx expo run:android
-```
-
-### Sending Through Expo Push Service
-
-If the app calls `Notifications.getExpoPushTokenAsync(...)`, Expo still delivers Android pushes through FCM under the hood. Expo push tokens do not remove the need for Firebase on Android.
-
-Useful guides:
-
-- [Expo push notifications setup](https://docs.expo.dev/push-notifications/overview/)
-- [Expo FCM credentials guide](https://docs.expo.dev/push-notifications/fcm-credentials/)
-- [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging)
-
-### Common Failure
-
-If you see an error like this:
-
-```text
-Default FirebaseApp is not initialized in this process
-```
-
-that usually means one of the following:
-
-- `google-services.json` has not been added.
-- `android.googleServicesFile` is missing from `app.json`.
-- The Android package name in Firebase does not match `com.noahschwagele.baseapp`.
-- The development build was not rebuilt after adding Firebase config.
-
-## CLI Issues
-
-Read the expo eas cli documentation here: [Expo EAS CLI](https://github.com/expo/eas-cli)
+Bump `version` in `app.config.ts` whenever native code changes so older binaries
+are not sent incompatible updates.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT
