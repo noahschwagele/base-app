@@ -5,28 +5,17 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { observer } from "mobx-react-lite";
-import {
-    Badge,
-    Card,
-    ListRow,
-    Screen,
-    SectionHeader,
-    Switch,
-    Text,
-} from "../components";
-import NotificationSelector from "../components/NotificationSelector";
-import UpdateSelector from "../components/UpdateSelector";
+import { Badge, Card, ListRow, Screen, SectionHeader, Text } from "../components";
 import ThemeSelector from "../components/ThemeSelector";
 import type { ProfileStackParamList } from "../navigation/types";
 import { useTheme } from "../contexts/ThemeContext";
 import { useStore } from "../stores";
 
 const ProfileScreen = observer(() => {
-    const { auth, notifications } = useStore();
+    const { auth } = useStore();
     const { colors, tokens } = useTheme();
     const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList, "ProfileMain">>();
 
-    const appName = Constants.expoConfig?.name ?? "Base App";
     const version = Constants.expoConfig?.version ?? "1.0.0";
     const role = auth.role ?? "Member";
 
@@ -52,27 +41,14 @@ const ProfileScreen = observer(() => {
                 <ThemeSelector />
             </Card>
 
-            <SectionHeader title="Notifications" />
-            <Card mode="outlined" style={styles.group}>
-                <NotificationSelector />
-                <ListRow
-                    icon="key-variant"
-                    title="Push token"
-                    subtitle={
-                        notifications.pushToken ?? notifications.pushError ?? "Not registered yet"
-                    }
-                />
-            </Card>
-
-            <SectionHeader title="App updates" />
-            <Card mode="outlined" style={styles.group}>
-                <UpdateSelector />
-            </Card>
-
             <SectionHeader title="About" />
             <Card mode="outlined" style={styles.group}>
-                <ListRow icon="information-outline" title="App" subtitle={appName} />
                 <ListRow icon="tag-outline" title="Version" subtitle={version} />
+                <ListRow
+                    icon="information-outline"
+                    title="About this app"
+                    onPress={() => navigation.navigate("About")}
+                />
             </Card>
 
             <Card mode="outlined" style={[styles.group, styles.logout]}>

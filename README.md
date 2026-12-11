@@ -1,7 +1,17 @@
 # Base App
 
-A starter template for Expo (SDK 58) with **push notifications**, **OTA updates** and
-**MobX-State-Tree** state, all working in **Expo Go** with no development build.
+A clean starter template for Expo (SDK 58) with strict TypeScript, **MobX-State-Tree** state,
+a themed component library (light/dark), tab + stack navigation and deep linking. It runs in
+**Expo Go** with no development build.
+
+This is the `base` branch: no push notifications and no OTA updates. Sibling branches add them:
+
+| Branch          | Contents                                           |
+| --------------- | -------------------------------------------------- |
+| `base`          | This template (no notifications, no OTA)           |
+| `ota`           | Base + OTA updates (`expo-updates`)                |
+| `notifications` | Base + push notifications (`expo-notifications`)   |
+| `full` (master) | Everything: notifications + OTA                    |
 
 ## Quick start
 
@@ -13,19 +23,18 @@ npm start          # uses PORT if set, otherwise 8081
 Scan the QR code with the latest Expo Go app. No configuration is required.
 
 > The scripts use `${PORT:-8081}`, which needs a POSIX shell. On Windows run them from Git Bash,
-> or run `npx expo start` directly.
+> or run `npx expo start` directly. Type-check with `npm run typecheck`.
 
 ## Configuration (all optional)
 
 Nothing account-specific is committed. Copy `.env.example` to `.env` (git-ignored):
 
-| Variable         | Purpose                                                    |
-| ---------------- | ---------------------------------------------------------- |
-| `APP_NAME`       | Display name                                               |
-| `APP_SLUG`       | Expo slug                                                  |
-| `APP_ID`         | iOS bundle id / Android package (default `com.example.baseapp`) |
-| `EAS_PROJECT_ID` | From `eas init`; enables remote push tokens and OTA updates |
-| `EAS_OWNER`      | Your Expo account/org (only if needed)                     |
+| Variable     | Purpose                                                         |
+| ------------ | --------------------------------------------------------------- |
+| `APP_NAME`   | Display name                                                    |
+| `APP_SLUG`   | Expo slug                                                       |
+| `APP_ID`     | iOS bundle id / Android package (default `com.example.baseapp`) |
+| `APP_SCHEME` | Deep link scheme (default `baseapp`)                            |
 
 `app.config.ts` builds the Expo config from these values.
 
@@ -34,49 +43,45 @@ Nothing account-specific is committed. Copy `.env.example` to `.env` (git-ignore
 ```
 App.tsx                     Providers + navigation container
 app.config.ts               Env-driven, typed Expo config
-src/stores/                 MobX-State-Tree stores (Root, Settings, Auth, Notification, Update)
-src/services/               notifications.ts, updates.ts (Expo API wrappers, no UI/state)
-src/hooks/useAppBootstrap   Registers notifications + checks for updates on launch/foreground
-src/navigation/             Typed navigators (types.ts has the param lists) and deep-link linking
-src/screens/                Home dashboard, notification inbox, profile/settings, login
-src/components, contexts, theme   Shared UI, providers, design tokens
+src/stores/                 MobX-State-Tree stores (Root, Settings, Auth)
+src/navigation/             Typed navigators (types.ts has the param lists) and deep-link config
+src/screens/                Home, Explore (component tour), Profile, About, Login, Splash
+src/components/             Themed component library (Button, Card, Form, Modal, Toast, ...)
+src/contexts/               Theme, Toast, Overlay and Global providers
+theme/                      Design tokens and light/dark palettes
 ```
 
-Add state by creating a model in `src/stores`, adding it to `RootStore`, and reading it in
-components with `useStore()` wrapped in `observer`. The app is strict TypeScript; the store type is
-`RootStoreInstance`. `settings`, `auth` and the notification `inbox` (capped at 50) are persisted to
-AsyncStorage automatically (see `RootStore.ts`).
+Tabs: **Home** (welcome, quick actions, buttons, form demo), **Explore** (typography, buttons,
+inputs, switches, badges, cards) and **Profile** (theme toggle, About, log out).
 
-## Push notifications
+## Theming
 
-- Local notifications work everywhere, including Expo Go (`sendLocalNotification`).
-- Permission is requested on launch and can be toggled on the Profile tab.
-- **Remote push in Expo Go:** works on iOS with a physical device and `EAS_PROJECT_ID` set.
-  Android remote push was removed from Expo Go in SDK 53, so on Android the app shows the
-  reason instead of a token and local notifications keep working. Remote Android push needs a
-  development build plus FCM credentials (see the
-  [Expo FCM guide](https://docs.expo.dev/push-notifications/fcm-credentials/)).
-- Tapping a notification whose `data` contains `url` deep-links through React Navigation.
+`ThemeProvider` (`src/contexts/ThemeContext.tsx`) exposes `useTheme()` with `colors`, `tokens`,
+`theme`/`isDark` and a toggle. The choice is stored in `SettingsStore` and persisted. Define
+palettes and tokens in `theme/index.ts`; components read colors from the theme rather than
+hard-coding them.
 
-Send a test push to the token shown on the Profile tab at https://expo.dev/notifications.
+## State with MST
 
-## OTA updates
+Add state by creating a model in `src/stores`, adding it to `RootStore.ts`, and reading it in
+components with `useStore()` wrapped in `observer`. The store type is `RootStoreInstance`.
+`settings` and `auth` are persisted to AsyncStorage automatically (debounced; see `RootStore.ts`).
 
-`expo-updates` is configured with `runtimeVersion: appVersion` and per-profile channels in `eas.json`.
-Update checks run on launch and whenever the app returns to the foreground; the Profile tab has a
-manual check/restart control.
+## Navigation and deep links
 
-OTA is inactive in Expo Go and dev mode (the UI says so). To use it you need an EAS build:
+Auth gates a root stack (`Login` / `Tabs`); each tab hosts its own native stack so screens can
+push while keeping the tab bar. Param lists live in `src/navigation/types.ts`, which also types
+`useNavigation()` app-wide. Deep links are configured in `src/navigation/linking.ts` using
+`expo-linking` and the `APP_SCHEME` scheme:
 
-```bash
-npm i -g eas-cli && eas login
-eas init                      # put the printed project id in .env as EAS_PROJECT_ID
-eas build --profile preview   # build once per native/runtime change
-eas update --channel preview --message "Fix"   # publish an OTA update
-```
+- `baseapp://home`, `baseapp://explore`, `baseapp://profile`, `baseapp://about`, `baseapp://login`
 
-Bump `version` in `app.config.ts` whenever native code changes so older binaries
-are not sent incompatible updates.
+Test with `npx uri-scheme open "baseapp://explore" --android` (or `--ios`).
+
+## Overlays and toasts
+
+`useToast()` and `useOverlay()` let you show toasts and modals from anywhere. See
+`OVERLAY_USAGE.md`.
 
 ## License
 

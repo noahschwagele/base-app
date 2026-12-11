@@ -5,9 +5,8 @@ export type HomeStackParamList = {
     HomeMain: undefined;
 };
 
-export type InboxStackParamList = {
-    Inbox: undefined;
-    NotificationDetail: { id: string };
+export type ExploreStackParamList = {
+    ExploreMain: undefined;
 };
 
 export type ProfileStackParamList = {
@@ -17,7 +16,7 @@ export type ProfileStackParamList = {
 
 export type TabParamList = {
     Home: NavigatorScreenParams<HomeStackParamList> | undefined;
-    Notifications: NavigatorScreenParams<InboxStackParamList> | undefined;
+    Explore: NavigatorScreenParams<ExploreStackParamList> | undefined;
     Profile: NavigatorScreenParams<ProfileStackParamList> | undefined;
 };
 

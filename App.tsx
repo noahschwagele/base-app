@@ -7,12 +7,10 @@ import GlobalContext from "./src/contexts/GlobalContext";
 import MainNav from "./src/navigation/Main";
 import linking from "./src/navigation/linking";
 import { StoreProvider } from "./src/stores";
-import useAppBootstrap from "./src/hooks/useAppBootstrap";
 import SplashScreen from "./src/screens/SplashScreen";
 
 const AppContent = () => {
     const { isDark, navTheme } = useTheme();
-    useAppBootstrap();
 
     return (
         <NavigationContainer theme={navTheme} linking={linking}>
