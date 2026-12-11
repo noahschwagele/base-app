@@ -13,7 +13,6 @@ export { default as ListRow } from './ListRow';
 export type { ListRowProps, ListRowTone } from './ListRow';
 export { default as Modal } from './Modal';
 export type { ModalAction, ModalProps } from './Modal';
-export { default as NotificationSelector } from './NotificationSelector';
 export { default as OverlayRenderer } from './OverlayRenderer';
 export { default as Portal } from './Portal';
 export { default as Screen } from './Screen';

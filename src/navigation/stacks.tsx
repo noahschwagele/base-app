@@ -5,11 +5,10 @@ import {
 } from "@react-navigation/native-stack";
 import { useTheme } from "../contexts/ThemeContext";
 import HomeScreen from "../screens/HomeScreen";
-import NotificationScreen from "../screens/NotificationScreen";
-import NotificationDetailScreen from "../screens/NotificationDetailScreen";
+import ExploreScreen from "../screens/ExploreScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import AboutScreen from "../screens/AboutScreen";
-import type { HomeStackParamList, InboxStackParamList, ProfileStackParamList } from "./types";
+import type { HomeStackParamList, ExploreStackParamList, ProfileStackParamList } from "./types";
 
 // Shared header styling for every tab stack.
 const useStackOptions = (): NativeStackNavigationOptions => {
@@ -32,16 +31,11 @@ export const HomeStackNavigator = () => (
     </HomeStack.Navigator>
 );
 
-const InboxStack = createNativeStackNavigator<InboxStackParamList>();
-export const InboxStackNavigator = () => (
-    <InboxStack.Navigator screenOptions={useStackOptions()}>
-        <InboxStack.Screen name="Inbox" component={NotificationScreen} options={{ title: "Inbox" }} />
-        <InboxStack.Screen
-            name="NotificationDetail"
-            component={NotificationDetailScreen}
-            options={{ title: "Notification" }}
-        />
-    </InboxStack.Navigator>
+const ExploreStack = createNativeStackNavigator<ExploreStackParamList>();
+export const ExploreStackNavigator = () => (
+    <ExploreStack.Navigator screenOptions={useStackOptions()}>
+        <ExploreStack.Screen name="ExploreMain" component={ExploreScreen} options={{ title: "Explore" }} />
+    </ExploreStack.Navigator>
 );
 
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();

@@ -1,7 +1,19 @@
 # Base App
 
-A starter template for Expo (SDK 58) with **push notifications**, **OTA updates** and
-**MobX-State-Tree** state, all working in **Expo Go** with no development build.
+A starter template for Expo (SDK 58) with **OTA updates**, **MobX-State-Tree** state, theming, a component library,
+auth and tab + stack navigation with deep linking, all working in **Expo Go** with no development build.
+
+This is the `ota` branch: the base template plus OTA updates. Sibling branches:
+
+| Branch          | Contents                                                        |
+| --------------- | --------------------------------------------------------------- |
+| `base`          | Base template only (no OTA, no push)                            |
+| `ota`           | Base + OTA updates (this branch)                                |
+| `notifications` | Base + push notifications                                       |
+| `full` (`master`) | Everything: OTA + push notifications + notification inbox   |
+
+Tabs: **Home** (status dashboard + form demo), **Explore** (component showcase), **Profile**
+(theme, app updates, About, log out).
 
 ## Quick start
 
@@ -24,7 +36,7 @@ Nothing account-specific is committed. Copy `.env.example` to `.env` (git-ignore
 | `APP_NAME`       | Display name                                               |
 | `APP_SLUG`       | Expo slug                                                  |
 | `APP_ID`         | iOS bundle id / Android package (default `com.example.baseapp`) |
-| `EAS_PROJECT_ID` | From `eas init`; enables remote push tokens and OTA updates |
+| `EAS_PROJECT_ID` | From `eas init`; enables OTA updates |
 | `EAS_OWNER`      | Your Expo account/org (only if needed)                     |
 
 `app.config.ts` builds the Expo config from these values.
@@ -34,31 +46,23 @@ Nothing account-specific is committed. Copy `.env.example` to `.env` (git-ignore
 ```
 App.tsx                     Providers + navigation container
 app.config.ts               Env-driven, typed Expo config
-src/stores/                 MobX-State-Tree stores (Root, Settings, Auth, Notification, Update)
-src/services/               notifications.ts, updates.ts (Expo API wrappers, no UI/state)
-src/hooks/useAppBootstrap   Registers notifications + checks for updates on launch/foreground
+src/stores/                 MobX-State-Tree stores (Root, Settings, Auth, Update)
+src/services/               updates.ts (Expo API wrapper, no UI/state)
+src/hooks/useAppBootstrap   Checks for updates on launch/foreground
 src/navigation/             Typed navigators (types.ts has the param lists) and deep-link linking
-src/screens/                Home dashboard, notification inbox, profile/settings, login
+src/screens/                Home dashboard, Explore showcase, profile/settings, about, login
 src/components, contexts, theme   Shared UI, providers, design tokens
 ```
 
 Add state by creating a model in `src/stores`, adding it to `RootStore`, and reading it in
 components with `useStore()` wrapped in `observer`. The app is strict TypeScript; the store type is
-`RootStoreInstance`. `settings`, `auth` and the notification `inbox` (capped at 50) are persisted to
+`RootStoreInstance`. `settings` and `auth` are persisted to
 AsyncStorage automatically (see `RootStore.ts`).
 
-## Push notifications
+## Deep links
 
-- Local notifications work everywhere, including Expo Go (`sendLocalNotification`).
-- Permission is requested on launch and can be toggled on the Profile tab.
-- **Remote push in Expo Go:** works on iOS with a physical device and `EAS_PROJECT_ID` set.
-  Android remote push was removed from Expo Go in SDK 53, so on Android the app shows the
-  reason instead of a token and local notifications keep working. Remote Android push needs a
-  development build plus FCM credentials (see the
-  [Expo FCM guide](https://docs.expo.dev/push-notifications/fcm-credentials/)).
-- Tapping a notification whose `data` contains `url` deep-links through React Navigation.
-
-Send a test push to the token shown on the Profile tab at https://expo.dev/notifications.
+Paths work as `<scheme>://home`, `explore`, `profile`, `about` and `login` (scheme from `APP_SCHEME`,
+default `baseapp`; Expo Go uses its `exp://` URL). The map lives in `src/navigation/linking.ts`.
 
 ## OTA updates
 

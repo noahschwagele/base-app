@@ -14,7 +14,6 @@ import {
     Switch,
     Text,
 } from "../components";
-import NotificationSelector from "../components/NotificationSelector";
 import UpdateSelector from "../components/UpdateSelector";
 import ThemeSelector from "../components/ThemeSelector";
 import type { ProfileStackParamList } from "../navigation/types";
@@ -22,7 +21,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useStore } from "../stores";
 
 const ProfileScreen = observer(() => {
-    const { auth, notifications } = useStore();
+    const { auth } = useStore();
     const { colors, tokens } = useTheme();
     const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList, "ProfileMain">>();
 
@@ -50,18 +49,6 @@ const ProfileScreen = observer(() => {
             <SectionHeader title="Appearance" />
             <Card mode="outlined" style={styles.group}>
                 <ThemeSelector />
-            </Card>
-
-            <SectionHeader title="Notifications" />
-            <Card mode="outlined" style={styles.group}>
-                <NotificationSelector />
-                <ListRow
-                    icon="key-variant"
-                    title="Push token"
-                    subtitle={
-                        notifications.pushToken ?? notifications.pushError ?? "Not registered yet"
-                    }
-                />
             </Card>
 
             <SectionHeader title="App updates" />
