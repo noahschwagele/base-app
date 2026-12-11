@@ -3,11 +3,10 @@ import { onSnapshot, types, type Instance, type SnapshotIn } from "mobx-state-tr
 import { AuthStore } from "./AuthStore";
 import { INBOX_LIMIT, NotificationStore } from "./NotificationStore";
 import { SettingsStore } from "./SettingsStore";
-import { UpdateStore } from "./UpdateStore";
 
 const STORAGE_KEY = "rootStore.v1";
 
-// Only these slices are saved; notification permission/token and update status are runtime state.
+// Only these slices are saved; notification permission/token are runtime state.
 interface SavedState {
     settings?: SnapshotIn<typeof SettingsStore>;
     auth?: SnapshotIn<typeof AuthStore>;
@@ -20,7 +19,6 @@ const RootStoreModel = types
         settings: types.optional(SettingsStore, {}),
         auth: types.optional(AuthStore, {}),
         notifications: types.optional(NotificationStore, {}),
-        updates: types.optional(UpdateStore, {}),
     })
     .actions((self) => ({
         hydrate(saved: SavedState | null | undefined) {

@@ -21,7 +21,7 @@ const config: ExpoConfig = {
         resizeMode: "contain",
         backgroundColor: "#ffffff",
     },
-    plugins: ["expo-notifications", "expo-updates"],
+    plugins: ["expo-notifications"],
     assetBundlePatterns: ["**/*"],
     ios: { supportsTablet: true, bundleIdentifier: appId },
     android: {
@@ -32,11 +32,6 @@ const config: ExpoConfig = {
         },
     },
     web: { favicon: "./assets/favicon.png" },
-    // OTA updates: only enabled in builds when an EAS project id is provided.
-    runtimeVersion: { policy: "appVersion" },
-    ...(projectId && {
-        updates: { url: `https://u.expo.dev/${projectId}` },
-    }),
     ...(owner && { owner }),
     extra: {
         ...(projectId && { eas: { projectId } }),

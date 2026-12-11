@@ -8,19 +8,9 @@ import { useOverlay } from "../contexts/OverlayContext";
 import { useToast } from "../contexts/ToastContext";
 import { sendLocalNotification } from "../services/notifications";
 import { useStore } from "../stores";
-import type { UpdateStatus } from "../stores/UpdateStore";
 
 type MciName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
 type Tone = "default" | "primary" | "success" | "warning" | "danger";
-
-const updateLabel: Record<UpdateStatus, { label: string; tone: Tone }> = {
-    idle: { label: "Idle", tone: "default" },
-    checking: { label: "Checking", tone: "primary" },
-    "up-to-date": { label: "Up to date", tone: "success" },
-    ready: { label: "Ready", tone: "warning" },
-    unavailable: { label: "Dev build", tone: "default" },
-    error: { label: "Error", tone: "danger" },
-};
 
 const getGreeting = (): string => {
     const hour = new Date().getHours();
@@ -50,7 +40,7 @@ const StatusTile = ({ icon, title, label, tone }: StatusTileProps) => {
 };
 
 const HomeScreen = observer(() => {
-    const { notifications, updates } = useStore();
+    const { notifications } = useStore();
     const { colors, theme } = useTheme();
     const { showModal, hideModal } = useOverlay();
     const { showToast } = useToast();
@@ -60,7 +50,6 @@ const HomeScreen = observer(() => {
         : !notifications.enabled
           ? { label: "Off", tone: "default" as Tone }
           : { label: "Blocked", tone: "warning" as Tone };
-    const update = updateLabel[updates.status];
 
     const handleLocalTest = async () => {
         try {
@@ -97,12 +86,6 @@ const HomeScreen = observer(() => {
 
             <View style={styles.tiles}>
                 <StatusTile icon="bell-ring-outline" title="Push" label={push.label} tone={push.tone} />
-                <StatusTile
-                    icon="cloud-download-outline"
-                    title="Updates"
-                    label={update.label}
-                    tone={update.tone}
-                />
                 <StatusTile
                     icon={theme === "dark" ? "weather-night" : "white-balance-sunny"}
                     title="Theme"

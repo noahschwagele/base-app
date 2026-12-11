@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { AppState } from "react-native";
 import * as Notifications from "expo-notifications";
 import { useStore } from "../stores";
 import { configureNotifications } from "../services/notifications";
@@ -20,20 +19,12 @@ const toInboxInput = (notification: Notifications.Notification, read = false) =>
     };
 };
 
-// Runs once the store is ready: registers for notifications, records received ones in the inbox,
-// and checks for OTA updates on launch and every time the app returns to the foreground.
+// Runs once the store is ready: registers for notifications and records received ones in the inbox.
 export default function useAppBootstrap(): void {
-    const { notifications, updates } = useStore();
+    const { notifications } = useStore();
 
     useEffect(() => {
         notifications.sync().catch((e: unknown) => console.warn("Notification setup failed:", e));
-        updates.check();
-
-        const appStateSub = AppState.addEventListener("change", (state) => {
-            if (state === "active" && updates.status !== "ready" && updates.status !== "checking") {
-                updates.check();
-            }
-        });
 
         // Cold start from a notification tap: record it (navigation is handled by the linking config).
         const launchResponse = Notifications.getLastNotificationResponse();
@@ -54,7 +45,6 @@ export default function useAppBootstrap(): void {
         });
 
         return () => {
-            appStateSub.remove();
             receivedSub.remove();
             responseSub.remove();
         };

@@ -32,6 +32,5 @@ export { default as Toast, ToastContainer } from './Toast';
 export type { ToastProps, ToastType, ToastPosition } from './Toast';
 export { default as ToastManager } from './ToastManager';
 export { default as TouchableOpacity } from './TouchableOpacity';
-export { default as UpdateSelector } from './UpdateSelector';
 export { default as View } from './View';
 export type { ViewProps } from './View';

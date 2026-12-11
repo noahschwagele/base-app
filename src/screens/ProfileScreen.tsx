@@ -15,7 +15,6 @@ import {
     Text,
 } from "../components";
 import NotificationSelector from "../components/NotificationSelector";
-import UpdateSelector from "../components/UpdateSelector";
 import ThemeSelector from "../components/ThemeSelector";
 import type { ProfileStackParamList } from "../navigation/types";
 import { useTheme } from "../contexts/ThemeContext";
@@ -62,11 +61,6 @@ const ProfileScreen = observer(() => {
                         notifications.pushToken ?? notifications.pushError ?? "Not registered yet"
                     }
                 />
-            </Card>
-
-            <SectionHeader title="App updates" />
-            <Card mode="outlined" style={styles.group}>
-                <UpdateSelector />
             </Card>
 
             <SectionHeader title="About" />

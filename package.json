@@ -23,7 +23,6 @@
     "expo-linking": "~58.0.17",
     "expo-notifications": "~58.1.11",
     "expo-status-bar": "~58.0.6",
-    "expo-updates": "~58.0.23",
     "mobx": "^7.1.8",
     "mobx-react-lite": "^5.1.4",
     "mobx-state-tree": "^9.0.4",

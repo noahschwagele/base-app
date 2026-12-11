@@ -1,6 +1,6 @@
 # Base App
 
-A starter template for Expo (SDK 58) with **push notifications**, **OTA updates** and
+A starter template for Expo (SDK 58) with **push notifications** and
 **MobX-State-Tree** state, all working in **Expo Go** with no development build.
 
 ## Quick start
@@ -24,7 +24,7 @@ Nothing account-specific is committed. Copy `.env.example` to `.env` (git-ignore
 | `APP_NAME`       | Display name                                               |
 | `APP_SLUG`       | Expo slug                                                  |
 | `APP_ID`         | iOS bundle id / Android package (default `com.example.baseapp`) |
-| `EAS_PROJECT_ID` | From `eas init`; enables remote push tokens and OTA updates |
+| `EAS_PROJECT_ID` | From `eas init`; enables remote push tokens |
 | `EAS_OWNER`      | Your Expo account/org (only if needed)                     |
 
 `app.config.ts` builds the Expo config from these values.
@@ -34,9 +34,9 @@ Nothing account-specific is committed. Copy `.env.example` to `.env` (git-ignore
 ```
 App.tsx                     Providers + navigation container
 app.config.ts               Env-driven, typed Expo config
-src/stores/                 MobX-State-Tree stores (Root, Settings, Auth, Notification, Update)
-src/services/               notifications.ts, updates.ts (Expo API wrappers, no UI/state)
-src/hooks/useAppBootstrap   Registers notifications + checks for updates on launch/foreground
+src/stores/                 MobX-State-Tree stores (Root, Settings, Auth, Notification)
+src/services/               notifications.ts (Expo API wrapper, no UI/state)
+src/hooks/useAppBootstrap   Registers notifications and records received ones in the inbox
 src/navigation/             Typed navigators (types.ts has the param lists) and deep-link linking
 src/screens/                Home dashboard, notification inbox, profile/settings, login
 src/components, contexts, theme   Shared UI, providers, design tokens
@@ -60,23 +60,14 @@ AsyncStorage automatically (see `RootStore.ts`).
 
 Send a test push to the token shown on the Profile tab at https://expo.dev/notifications.
 
-## OTA updates
+## Branches
 
-`expo-updates` is configured with `runtimeVersion: appVersion` and per-profile channels in `eas.json`.
-Update checks run on launch and whenever the app returns to the foreground; the Profile tab has a
-manual check/restart control.
+This is the `notifications` variant: base template + push notifications. Sibling branches:
 
-OTA is inactive in Expo Go and dev mode (the UI says so). To use it you need an EAS build:
-
-```bash
-npm i -g eas-cli && eas login
-eas init                      # put the printed project id in .env as EAS_PROJECT_ID
-eas build --profile preview   # build once per native/runtime change
-eas update --channel preview --message "Fix"   # publish an OTA update
-```
-
-Bump `version` in `app.config.ts` whenever native code changes so older binaries
-are not sent incompatible updates.
+- `base`: base template only (no notifications, no OTA)
+- `notifications`: base + push notifications (this branch)
+- `ota`: base + OTA updates
+- `full` (`master`): base + push notifications + OTA updates
 
 ## License
 
